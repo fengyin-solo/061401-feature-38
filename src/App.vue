@@ -77,7 +77,7 @@ const isNewRecord = computed(() => state.value.turn >= highScore.value && state.
       :final-turn="state.turn"
       :high-score="highScore"
       :is-new-record="isNewRecord"
-      @restart="restart"
+      @restart="(mode) => restart(mode)"
     />
   </div>
 </template>

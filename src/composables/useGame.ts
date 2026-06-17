@@ -1,5 +1,5 @@
 import { ref, computed, watch } from 'vue'
-import type { GameState, LogEntry, RandomEvent, ActionType, ActionEffect } from '@/types/game'
+import type { GameState, LogEntry, RandomEvent, ActionType, ActionEffect, RestartMode } from '@/types/game'
 import { randomEvents } from '@/data/events'
 
 const STORAGE_KEY_HIGH_SCORE = 'survival_game_high_score'
@@ -37,6 +37,7 @@ export function useGame() {
 
   const highScore = ref<number>(0)
   let logIdCounter = 0
+  let lastGameState: GameState | null = null
 
   const canAct = computed(() => !state.value.isGameOver)
 
@@ -104,6 +105,7 @@ export function useGame() {
   function checkGameOver() {
     if (state.value.health <= 0 || state.value.hunger >= MAX_STAT || state.value.thirst >= MAX_STAT) {
       state.value.isGameOver = true
+      lastGameState = JSON.parse(JSON.stringify(state.value))
       saveHighScore()
       addLog('你没能在荒野中生存下来...', 'system')
     }
@@ -155,19 +157,42 @@ export function useGame() {
     performAction('drink')
   }
 
-  function restart() {
-    state.value = {
-      health: 80,
-      hunger: 30,
-      thirst: 30,
-      wood: 10,
-      stone: 5,
-      turn: 0,
-      isGameOver: false,
-      logs: [],
+  function restart(mode: RestartMode = 'fresh') {
+    if (mode === 'fresh' || !lastGameState) {
+      state.value = {
+        health: 80,
+        hunger: 30,
+        thirst: 30,
+        wood: 10,
+        stone: 5,
+        turn: 0,
+        isGameOver: false,
+        logs: [],
+      }
+      logIdCounter = 0
+      addLog('你醒来发现自己身处荒野中，需要想办法生存下去...', 'system')
+    } else {
+      const inheritedWood = Math.floor(lastGameState.wood * 0.5)
+      const inheritedStone = Math.floor(lastGameState.stone * 0.5)
+      const preservedLogs = [...lastGameState.logs]
+
+      state.value = {
+        health: 80,
+        hunger: 30,
+        thirst: 30,
+        wood: inheritedWood + 10,
+        stone: inheritedStone + 5,
+        turn: 0,
+        isGameOver: false,
+        logs: preservedLogs,
+      }
+
+      addLog('═══════ 新的冒险开始（继承上局资源）═══════', 'system')
+      if (inheritedWood > 0 || inheritedStone > 0) {
+        addLog(`你整理了上一局遗留的物资：木材 ${inheritedWood}，石头 ${inheritedStone}`, 'good')
+      }
+      addLog('你醒来发现自己身处荒野中，需要想办法生存下去...', 'system')
     }
-    logIdCounter = 0
-    addLog('你醒来发现自己身处荒野中，需要想办法生存下去...', 'system')
   }
 
   loadHighScore()

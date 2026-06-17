@@ -38,3 +38,5 @@ export interface ActionEffect {
   wood?: number
   stone?: number
 }
+
+export type RestartMode = 'inherit' | 'fresh'

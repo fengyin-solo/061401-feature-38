@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { RestartMode } from '@/types/game'
+
 interface Props {
   show: boolean
   finalTurn: number
@@ -9,7 +11,7 @@ interface Props {
 defineProps<Props>()
 
 const emit = defineEmits<{
-  restart: []
+  restart: [mode: RestartMode]
 }>()
 </script>
 
@@ -42,12 +44,22 @@ const emit = defineEmits<{
               </div>
             </div>
 
-            <button
-              @click="emit('restart')"
-              class="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold text-lg rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-green-500/25"
-            >
-              🔄 重新开始
-            </button>
+            <div class="space-y-3">
+              <button
+                @click="emit('restart', 'inherit')"
+                class="w-full py-4 px-6 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-lg rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-orange-500/25"
+              >
+                ♻️ 继承重开
+                <span class="block text-xs font-normal opacity-80 mt-1">保留上局 50% 资源、日志与纪录</span>
+              </button>
+              <button
+                @click="emit('restart', 'fresh')"
+                class="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold text-lg rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-green-500/25"
+              >
+                🔄 完全清空
+                <span class="block text-xs font-normal opacity-80 mt-1">重置所有属性、日志，仅保留最高纪录</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
